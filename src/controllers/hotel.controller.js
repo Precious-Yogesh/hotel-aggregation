@@ -6,9 +6,9 @@ exports.getHotels = async (req, res, next) => {
         const { city, minPrice, maxPrice } = req.query;
         const min = minPrice !== undefined ? Number(minPrice) : undefined;
         const max = maxPrice !== undefined ? Number(maxPrice) : undefined;
-
         const hotels = await hotelService.getHotels(city, min, max);
-        return response.success(res, hotels, 'Hotels fetched successfully', 200)
+
+        return response.success(res, hotels, 'Hotels fetched successfully', 200);
     } catch (error) {
         next(error);
     }

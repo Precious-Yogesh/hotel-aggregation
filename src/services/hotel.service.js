@@ -1,32 +1,29 @@
-const supplierA = require('./supplierA.service');
-const supplierB = require('./supplierB.service');
+const redisService = require('./redis.service');
+const { executeHotelWorkflow } = require('../config/temporal');
 
 exports.getHotels = async (city, minPrice, maxPrice) => {
-    const [supplierAHotels, supplierBHotels] = await Promise.all([
-        Promise.resolve(supplierA.getHotels(city)),
-        Promise.resolve(supplierB.getHotels(city))
-    ]);
-
-    const supplierAData = supplierAHotels.map(hotel => ({ ...hotel, supplier: 'Supplier A' }));
-    const supplierBData = supplierBHotels.map(hotel => ({ ...hotel, supplier: 'Supplier B' }));
-    const allHotels = [...supplierAData, ...supplierBData];
-    const hotelMap = new Map();
-
-    allHotels.forEach((hotel) => {
-        const key = hotel.name.trim().toLowerCase();
-        const existingHotel = hotelMap.get(key);
-        if (!existingHotel || hotel.price < existingHotel.price) {
-            hotelMap.set(key, hotel);
+    const normalizedCity = city.trim().toLowerCase();
+    const cacheKey = `hotels:${normalizedCity}:min:${minPrice ?? 'all'}:max:${maxPrice ?? 'all'}`;
+    try {
+        const cachedHotels = await redisService.get(cacheKey);
+        if (cachedHotels !== null) {
+            console.log('Redis Cache HIT:', cacheKey);
+            return cachedHotels;
         }
+        console.log('Redis Cache MISS:', cacheKey);
+    } catch (error) {
+        console.error('Redis GET Error:', error.message);
+    }
+    const hotels = await executeHotelWorkflow({
+        city,
+        minPrice,
+        maxPrice
     });
-
-    let hotels = Array.from(hotelMap.values());
-    if (minPrice !== undefined) {
-        hotels = hotels.filter(hotel => hotel.price >= minPrice);
+    try {
+        await redisService.set(cacheKey, hotels, 300);
+        console.log('Redis Cache STORED:', cacheKey);
+    } catch (error) {
+        console.error('Redis SET Error:', error.message);
     }
-    if (maxPrice !== undefined) {
-        hotels = hotels.filter(hotel => hotel.price <= maxPrice);
-    }
-
-    return hotels.map(({ hotelId, name, price, supplier, commissionPct }) => ({ name, price, supplier, commissionPct }));
+    return hotels;
 };

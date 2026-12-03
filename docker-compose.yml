@@ -1,0 +1,61 @@
+services:
+  api:
+    build: .
+    container_name: hotel-aggregation-api
+    restart: unless-stopped
+    ports:
+      - "4800:4800"
+    env_file:
+      - .env
+    environment:
+      REDIS_URL: redis://redis:6379
+      TEMPORAL_ADDRESS: temporal:7233
+      TEMPORAL_NAMESPACE: default
+      TEMPORAL_TASK_QUEUE: hotel-task-queue
+    depends_on:
+      redis:
+        condition: service_healthy
+      temporal:
+        condition: service_started
+
+  redis:
+    image: redis:7-alpine
+    container_name: hotel-aggregation-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  temporal:
+    image: temporalio/temporal
+    container_name: hotel-aggregation-temporal
+    restart: unless-stopped
+    ports:
+      - "7233:7233"
+      - "8233:8233"
+    command: server start-dev --ip 0.0.0.0
+
+  worker:
+    build: .
+    container_name: hotel-aggregation-worker
+    restart: unless-stopped
+    command: npm run worker
+    env_file:
+      - .env
+    environment:
+      TEMPORAL_ADDRESS: temporal:7233
+      TEMPORAL_NAMESPACE: default
+      TEMPORAL_TASK_QUEUE: hotel-task-queue
+    depends_on:
+      temporal:
+        condition: service_started
+
+volumes:
+  redis_data:
