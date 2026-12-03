@@ -1,0 +1,176 @@
+{
+    "info": {
+        "_postman_id": "8331420f-228f-4f62-8766-ce4fc3d59a53",
+        "name": "hotel-offer-orchestrator",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+        "description": ""
+    },
+    "item": [
+        {
+            "name": "Fetch hotels",
+            "request": {
+                "method": "GET",
+                "url": {
+                    "raw": "http://localhost:4800/api/hotels?city=delhi",
+                    "query": [
+                        {
+                            "key": "city",
+                            "value": "delhi"
+                        }
+                    ],
+                    "variable": [],
+                    "path": [
+                        "api",
+                        "hotels"
+                    ],
+                    "protocol": "http",
+                    "host": [
+                        "localhost"
+                    ],
+                    "port": "4800"
+                }
+            }
+        },
+        {
+            "name": "Hotels Price",
+            "request": {
+                "method": "GET",
+                "url": {
+                    "raw": "http://localhost:4800/api/hotels?city=delhi&minPrice=6000&maxPrice=10000",
+                    "query": [
+                        {
+                            "key": "city",
+                            "value": "delhi"
+                        },
+                        {
+                            "key": "minPrice",
+                            "value": "6000"
+                        },
+                        {
+                            "key": "maxPrice",
+                            "value": "10000"
+                        }
+                    ],
+                    "variable": [],
+                    "path": [
+                        "api",
+                        "hotels"
+                    ],
+                    "protocol": "http",
+                    "host": [
+                        "localhost"
+                    ],
+                    "port": "4800"
+                }
+            }
+        },
+        {
+            "name": "MinPrice Hotels",
+            "request": {
+                "method": "GET",
+                "url": {
+                    "raw": "http://localhost:4800/api/hotels?city=delhi&minPrice=10000",
+                    "query": [
+                        {
+                            "key": "city",
+                            "value": "delhi"
+                        },
+                        {
+                            "key": "minPrice",
+                            "value": "10000"
+                        }
+                    ],
+                    "variable": [],
+                    "path": [
+                        "api",
+                        "hotels"
+                    ],
+                    "protocol": "http",
+                    "host": [
+                        "localhost"
+                    ],
+                    "port": "4800"
+                }
+            }
+        },
+        {
+            "name": "MaxPrice Hotels",
+            "request": {
+                "method": "GET",
+                "url": {
+                    "raw": "http://localhost:4800/api/hotels?city=delhi&maxPrice=10000",
+                    "query": [
+                        {
+                            "key": "city",
+                            "value": "delhi"
+                        },
+                        {
+                            "key": "maxPrice",
+                            "value": "10000"
+                        }
+                    ],
+                    "variable": [],
+                    "path": [
+                        "api",
+                        "hotels"
+                    ],
+                    "protocol": "http",
+                    "host": [
+                        "localhost"
+                    ],
+                    "port": "4800"
+                }
+            }
+        },
+        {
+            "name": "Health Check",
+            "request": {
+                "method": "GET",
+                "url": {
+                    "raw": "http://localhost:4800",
+                    "protocol": "http",
+                    "host": [
+                        "localhost"
+                    ],
+                    "port": "4800"
+                }
+            }
+        },
+        {
+            "name": "Supplier A hotels",
+            "request": {
+                "method": "GET",
+                "url": {
+                    "raw": "http://localhost:4800/supplierA/hotels",
+                    "path": [
+                        "supplierA",
+                        "hotels"
+                    ],
+                    "protocol": "http",
+                    "host": [
+                        "localhost"
+                    ],
+                    "port": "4800"
+                }
+            }
+        },
+        {
+            "name": "Supplier B hotels",
+            "request": {
+                "method": "GET",
+                "url": {
+                    "raw": "http://localhost:4800/supplierB/hotels",
+                    "path": [
+                        "supplierB",
+                        "hotels"
+                    ],
+                    "protocol": "http",
+                    "host": [
+                        "localhost"
+                    ],
+                    "port": "4800"
+                }
+            }
+        }
+    ]
+}
